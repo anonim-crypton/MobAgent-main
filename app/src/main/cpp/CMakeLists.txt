@@ -1,14 +1,28 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(llama-android)
 
-# MUHIM: llama.cpp GitHub Actions workflow'ida avtomatik klonlanadi
-# (build.yml'dagi "llama.cpp manba kodini yuklab olish" bosqichi).
-# Lokal build qilsangiz, quyidagini qo'lda bajaring:
-#   git clone --depth 1 https://github.com/ggml-org/llama.cpp app/src/main/cpp/llama.cpp
+# llama.cpp topilmasa, avtomatik klonlanadi
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/llama.cpp/CMakeLists.txt")
-    message(FATAL_ERROR
-        "llama.cpp topilmadi. Lokal build uchun quyidagini bajaring:\n"
-        "  git clone --depth 1 https://github.com/ggml-org/llama.cpp app/src/main/cpp/llama.cpp")
+    message(STATUS "llama.cpp topilmadi. Avtomatik klonlanmoqda...")
+    find_package(Git QUIET)
+    if(GIT_FOUND)
+        execute_process(
+            COMMAND ${GIT_EXECUTABLE} clone --depth 1 --branch b11017 https://github.com/ggml-org/llama.cpp "${CMAKE_CURRENT_SOURCE_DIR}/llama.cpp"
+            RESULT_VARIABLE GIT_CLONE_RESULT
+        )
+        if(NOT GIT_CLONE_RESULT EQUAL 0)
+            execute_process(
+                COMMAND ${GIT_EXECUTABLE} clone --depth 1 https://github.com/ggml-org/llama.cpp "${CMAKE_CURRENT_SOURCE_DIR}/llama.cpp"
+                RESULT_VARIABLE GIT_CLONE_RESULT
+            )
+        endif()
+    endif()
+
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/llama.cpp/CMakeLists.txt")
+        message(FATAL_ERROR
+            "llama.cpp topilmadi. Lokal build uchun quyidagini bajaring:\n"
+            "  git clone --depth 1 https://github.com/ggml-org/llama.cpp app/src/main/cpp/llama.cpp")
+    endif()
 endif()
 
 set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)

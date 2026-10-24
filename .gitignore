@@ -1,0 +1,15 @@
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/app/build
+/app/.cxx
+/app/src/main/cpp/llama.cpp
+captures/
+.externalNativeBuild
+.cxx
+node_modules/
+.wrangler/
+package-lock.json
