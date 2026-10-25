@@ -29,6 +29,11 @@ set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
 
+# Android'da OpenMP (libomp.so) thread fork crash (SIGABRT in __kmp_fork_call)
+# berishi mumkin (ayniqsa emulyator yoki CPU klasterlarida).
+# Rasmiy llama.android kabi OpenMP o'chiriladi — ggml o'zining barqaror pthreads threadpool'ini ishlatadi.
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+
 # Android API 26 uchun Vulkan yoqilmasligi kerak.
 # vkGetPhysicalDeviceFeatures2 symboli API 26 libvulkan.so'da mavjud emas.
 # Qurilmada Vulkan drayveri bo'lmasa ham ggml avtomatik CPU'ga qaytadi —
