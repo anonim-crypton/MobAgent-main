@@ -13,3 +13,6 @@ captures/
 node_modules/
 .wrangler/
 package-lock.json
+*.jks
+keystore.properties
+!app/debug.keystore
