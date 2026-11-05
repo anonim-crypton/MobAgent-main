@@ -3,6 +3,7 @@ import type { BudgetStatus } from "./budget";
 import { acknowledge, consumePurchase, getOneTimePurchase, getSubscription } from "./play";
 import { CLOUD_MODELS, CREDIT_ONLY_RANK, CREDIT_PRODUCTS, MICRO, PLANS, PRODUCT_TO_PLAN, byModelId, type CloudModel, type PlanId, type Provider } from "./plans";
 import type { Env } from "./types";
+import { isCloudModeOff, publicCloudStatus } from "./cloudmode";
 import { base64UrlDecode, json } from "./util";
 import { loadOffModels } from "./cloudmodels";
 
@@ -523,6 +524,14 @@ async function pump(
 
 export async function handleCloud(req: Request, env: Env, ctx: ExecutionContext, path: string, url: URL): Promise<Response | null> {
   const m = req.method;
+  if (m === "GET" && path === "/cloud/status") return publicCloudStatus(env);
+  // Admin pullik rejimni o'chirgan ("Tez orada"): chat, xarid va tarif so'rovlari rad etiladi.
+  // billingRtdn ATAYLAB bu yerda emas — Google Play bildirishnomalari qabul qilinaveradi.
+  const cloudPath = (m === "POST" && (path === "/v1/chat/completions" || path === "/billing/verify" || path === "/billing/credits"))
+    || (m === "GET" && (path === "/v1/models" || path === "/me/plan"));
+  if (cloudPath && (await isCloudModeOff(env))) {
+    return errJson(503, "Pullik rejim tez orada ishga tushadi", "cloud_coming_soon");
+  }
   if (m === "POST" && path === "/v1/chat/completions") return chatCompletions(req, env, ctx);
   if (m === "POST" && path === "/billing/verify") return billingVerify(req, env);
   if (m === "POST" && path === "/billing/credits") return billingCredits(req, env);
@@ -596,6 +605,7 @@ export async function adminCloudOverview(env: Env): Promise<Response> {
     expiring7d: expiring,
     spend,
     unacked: unacked?.n ?? 0,
+    cloudModeOff: await isCloudModeOff(env, true),
     keys: {
       anthropic: !!env.ANTHROPIC_API_KEY, openai: !!env.OPENAI_API_KEY, gemini: !!env.GEMINI_API_KEY, moonshot: !!env.MOONSHOT_API_KEY, deepseek: !!env.DEEPSEEK_API_KEY,
       playServiceAccount: !!env.PLAY_SERVICE_ACCOUNT, rtdnSecret: !!env.RTDN_SECRET,
