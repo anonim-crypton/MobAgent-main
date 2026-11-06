@@ -717,7 +717,10 @@ object OnlineApi {
     private fun openAiDelta(obj: JsonObject): String? {
         val choice = (obj["choices"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
         val delta = choice["delta"] as? JsonObject ?: return null
+        // DeepSeek va boshqa fikrlovchi modellar: agar asosiy `content` hali kelmagan bo'lsa,
+        // `reasoning_content` ni ko'rsatamiz — foydalanuvchi model "osilib qoldi" deb o'ylamasin.
         return (delta["content"] as? JsonPrimitive)?.contentOrNull
+            ?: (delta["reasoning_content"] as? JsonPrimitive)?.contentOrNull
     }
 
     private fun anthropicDelta(obj: JsonObject): String? {
